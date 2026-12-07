@@ -1,0 +1,329 @@
+{
+  "info": {
+    "_postman_id": "48727664-1b4c-4aca-9de9-2e46e659d5a0",
+    "name": "Petstore CRUD regression",
+    "description": "Swagger Petstore v3 CRUD scenario: Create -> Get -> Update -> Get -> Delete -> Verify deletion. Runs in GitHub Actions with Newman.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Create pet",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Unique id per run, so runs on the shared sandbox do not collide.",
+              "pm.collectionVariables.set(\"petId\", Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const petSchema = {",
+              "    type: \"object\",",
+              "    required: [\"id\", \"name\", \"photoUrls\", \"status\"],",
+              "    properties: {",
+              "        id: { type: \"integer\" },",
+              "        name: { type: \"string\" },",
+              "        photoUrls: { type: \"array\", items: { type: \"string\" } },",
+              "        status: { type: \"string\", enum: [\"available\", \"pending\", \"sold\"] }",
+              "    }",
+              "};",
+              "const pet = pm.response.json();",
+              "pm.test(\"Create: status code is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Create: Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Create: body matches the Pet schema\", () => pm.response.to.have.jsonSchema(petSchema));",
+              "pm.test(\"Create: id is the test pet\", () => pm.expect(pet.id).to.eql(Number(pm.collectionVariables.get(\"petId\"))));",
+              "pm.test(\"Create: name is Murka\", () => pm.expect(pet.name).to.eql(\"Murka\"));",
+              "pm.test(\"Create: status is available\", () => pm.expect(pet.status).to.eql(\"available\"));",
+              "pm.test(\"Create: response time below 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/pet",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pet"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": {{petId}},\n  \"name\": \"Murka\",\n  \"category\": { \"id\": 1, \"name\": \"Cats\" },\n  \"photoUrls\": [\"https://example.com/murka.png\"],\n  \"tags\": [{ \"id\": 1, \"name\": \"cozy\" }],\n  \"status\": \"available\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "POST /pet: add a new pet with status available."
+      }
+    },
+    {
+      "name": "2. Get created pet",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const petSchema = {",
+              "    type: \"object\",",
+              "    required: [\"id\", \"name\", \"photoUrls\", \"status\"],",
+              "    properties: {",
+              "        id: { type: \"integer\" },",
+              "        name: { type: \"string\" },",
+              "        photoUrls: { type: \"array\", items: { type: \"string\" } },",
+              "        status: { type: \"string\", enum: [\"available\", \"pending\", \"sold\"] }",
+              "    }",
+              "};",
+              "const pet = pm.response.json();",
+              "pm.test(\"Get after create: status code is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Get after create: Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Get after create: body matches the Pet schema\", () => pm.response.to.have.jsonSchema(petSchema));",
+              "pm.test(\"Get after create: id is the test pet\", () => pm.expect(pet.id).to.eql(Number(pm.collectionVariables.get(\"petId\"))));",
+              "pm.test(\"Get after create: name is Murka\", () => pm.expect(pet.name).to.eql(\"Murka\"));",
+              "pm.test(\"Get after create: status is available\", () => pm.expect(pet.status).to.eql(\"available\"));",
+              "pm.test(\"Get after create: response time below 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/pet/{{petId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pet",
+            "{{petId}}"
+          ]
+        },
+        "description": "GET /pet/{petId}: the pet from step 1 is stored as sent."
+      }
+    },
+    {
+      "name": "3. Update pet",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const petSchema = {",
+              "    type: \"object\",",
+              "    required: [\"id\", \"name\", \"photoUrls\", \"status\"],",
+              "    properties: {",
+              "        id: { type: \"integer\" },",
+              "        name: { type: \"string\" },",
+              "        photoUrls: { type: \"array\", items: { type: \"string\" } },",
+              "        status: { type: \"string\", enum: [\"available\", \"pending\", \"sold\"] }",
+              "    }",
+              "};",
+              "const pet = pm.response.json();",
+              "pm.test(\"Update: status code is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Update: Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Update: body matches the Pet schema\", () => pm.response.to.have.jsonSchema(petSchema));",
+              "pm.test(\"Update: id is the test pet\", () => pm.expect(pet.id).to.eql(Number(pm.collectionVariables.get(\"petId\"))));",
+              "pm.test(\"Update: name is Murka the Brave\", () => pm.expect(pet.name).to.eql(\"Murka the Brave\"));",
+              "pm.test(\"Update: status is sold\", () => pm.expect(pet.status).to.eql(\"sold\"));",
+              "pm.test(\"Update: response time below 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/pet",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pet"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": {{petId}},\n  \"name\": \"Murka the Brave\",\n  \"category\": { \"id\": 1, \"name\": \"Cats\" },\n  \"photoUrls\": [\"https://example.com/murka.png\"],\n  \"tags\": [{ \"id\": 1, \"name\": \"cozy\" }],\n  \"status\": \"sold\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "PUT /pet: change name and status of the same pet."
+      }
+    },
+    {
+      "name": "4. Get updated pet",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const petSchema = {",
+              "    type: \"object\",",
+              "    required: [\"id\", \"name\", \"photoUrls\", \"status\"],",
+              "    properties: {",
+              "        id: { type: \"integer\" },",
+              "        name: { type: \"string\" },",
+              "        photoUrls: { type: \"array\", items: { type: \"string\" } },",
+              "        status: { type: \"string\", enum: [\"available\", \"pending\", \"sold\"] }",
+              "    }",
+              "};",
+              "const pet = pm.response.json();",
+              "pm.test(\"Get after update: status code is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Get after update: Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+              "pm.test(\"Get after update: body matches the Pet schema\", () => pm.response.to.have.jsonSchema(petSchema));",
+              "pm.test(\"Get after update: id is the test pet\", () => pm.expect(pet.id).to.eql(Number(pm.collectionVariables.get(\"petId\"))));",
+              "pm.test(\"Get after update: name is Murka the Brave\", () => pm.expect(pet.name).to.eql(\"Murka the Brave\"));",
+              "pm.test(\"Get after update: status is sold\", () => pm.expect(pet.status).to.eql(\"sold\"));",
+              "pm.test(\"Get after update: response time below 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/pet/{{petId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pet",
+            "{{petId}}"
+          ]
+        },
+        "description": "GET /pet/{petId}: the update from step 3 is stored."
+      }
+    },
+    {
+      "name": "5. Delete pet",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Delete: status code is 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Delete: body says Pet deleted\", () => pm.expect(pm.response.text()).to.include(\"Pet deleted\"));",
+              "pm.test(\"Delete: response time below 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/pet/{{petId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pet",
+            "{{petId}}"
+          ]
+        },
+        "description": "DELETE /pet/{petId}: remove the pet."
+      }
+    },
+    {
+      "name": "6. Verify deletion",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Verify deletion: status code is 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Verify deletion: body says Pet not found\", () => pm.expect(pm.response.text()).to.include(\"Pet not found\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/pet/{{petId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pet",
+            "{{petId}}"
+          ]
+        },
+        "description": "GET /pet/{petId}: the deleted pet is gone (404)."
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://petstore3.swagger.io/api/v3"
+    },
+    {
+      "key": "petId",
+      "value": ""
+    }
+  ]
+}

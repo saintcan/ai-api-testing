@@ -1,0 +1,138 @@
+name: API regression (Petstore)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      jira_gate:
+        description: "Check Jira first, as the weekly schedule does"
+        type: boolean
+        default: false
+  schedule:
+    # Every Monday at 06:00 UTC: run only if Jira has api-testing tickets in Ready for QA.
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: api-regression-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  jira-gate:
+    name: Jira gate
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          GATE: ${{ inputs.jira_gate }}
+          JIRA_BASE_URL: ${{ secrets.JIRA_BASE_URL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          JQL: 'labels = "api-testing" AND status = "Ready for QA"'
+        run: |
+          if [ "$EVENT" != "schedule" ] && [ "$GATE" != "true" ]; then
+            echo "Jira gate is not used for '$EVENT': the regression runs."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "$JIRA_BASE_URL" ] || [ -z "$JIRA_EMAIL" ] || [ -z "$JIRA_API_TOKEN" ]; then
+            echo "::error::Set the JIRA_BASE_URL, JIRA_EMAIL and JIRA_API_TOKEN repository secrets."
+            exit 1
+          fi
+          resp=$(curl -sS --fail-with-body -u "$JIRA_EMAIL:$JIRA_API_TOKEN" -G \
+            "${JIRA_BASE_URL%/}/rest/api/3/search/jql" \
+            --data-urlencode "jql=$JQL" \
+            --data-urlencode "fields=key,summary" \
+            --data-urlencode "maxResults=50")
+          count=$(echo "$resp" | jq '.issues | length')
+          keys=$(echo "$resp" | jq -r '[.issues[].key] | join(", ")')
+          {
+            echo "### Jira gate"
+            echo "JQL: \`$JQL\`"
+            echo ""
+            echo "Tickets found: **$count** ${keys:+($keys)}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$count" -gt 0 ]; then
+            echo "Found $count ticket(s): $keys. The regression runs."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No api-testing tickets in Ready for QA. The regression is skipped."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  regression:
+    name: Newman regression
+    needs: jira-gate
+    if: needs.jira-gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install Newman
+        run: npm install -g newman@6 newman-reporter-htmlextra@1
+
+      - name: Run the collection
+        id: newman
+        run: |
+          mkdir -p reports
+          set +e
+          newman run collections/petstore-crud.postman_collection.json \
+            --reporters cli,htmlextra,json \
+            --reporter-htmlextra-export reports/index.html \
+            --reporter-htmlextra-title "Petstore CRUD regression, run #${{ github.run_number }}" \
+            --reporter-json-export reports/newman.json
+          echo "exit=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Write the summary
+        if: always()
+        run: |
+          jq -r '.run.stats |
+            "### Newman results\n\n| | total | failed |\n|---|---|---|\n" +
+            "| requests | \(.requests.total) | \(.requests.failed) |\n" +
+            "| assertions | \(.assertions.total) | \(.assertions.failed) |"' reports/newman.json >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "HTML report: $base/ (latest), $base/runs/${{ github.run_number }}/ (this run)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload the report as an artifact
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: newman-report-${{ github.run_number }}
+          path: reports/
+
+      - name: Publish this run to GitHub Pages
+        if: always() && github.event_name != 'pull_request'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: reports
+          destination_dir: runs/${{ github.run_number }}
+          keep_files: true
+
+      - name: Publish as the latest report
+        if: always() && github.event_name != 'pull_request'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: reports
+          keep_files: true
+
+      - name: Fail if any assertion failed
+        if: steps.newman.outputs.exit != '0'
+        run: |
+          echo "::error::Newman reported failures (exit ${{ steps.newman.outputs.exit }})."
+          exit 1

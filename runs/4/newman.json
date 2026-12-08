@@ -1,0 +1,2443 @@
+{
+  "collection": {
+    "_": {
+      "postman_id": "48727664-1b4c-4aca-9de9-2e46e659d5a0"
+    },
+    "item": [
+      {
+        "id": "b51dd8d4-2aed-4d49-9d1a-9dd28325b53c",
+        "name": "1. Create pet",
+        "request": {
+          "description": {
+            "content": "POST /pet: add a new pet with status available.",
+            "type": "text/plain"
+          },
+          "url": {
+            "path": [
+              "pet"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"id\": {{petId}},\n  \"name\": \"Murka\",\n  \"category\": { \"id\": 1, \"name\": \"Cats\" },\n  \"photoUrls\": [\"https://example.com/murka.png\"],\n  \"tags\": [{ \"id\": 1, \"name\": \"cozy\" }],\n  \"status\": \"available\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "prerequest",
+            "script": {
+              "id": "bc44f720-5969-4044-95fb-fc222ca24437",
+              "type": "text/javascript",
+              "exec": [
+                "// Unique id per run, so runs on the shared sandbox do not collide.",
+                "pm.collectionVariables.set(\"petId\", Date.now());"
+              ],
+              "_lastExecutionId": "4fddcc2b-8371-431c-b320-20e7fffc7234"
+            }
+          },
+          {
+            "listen": "test",
+            "script": {
+              "id": "bb7b1e89-8563-4883-986e-d2cc10a53688",
+              "type": "text/javascript",
+              "exec": [
+                "const petSchema = {",
+                "    type: \"object\",",
+                "    required: [\"id\", \"name\", \"photoUrls\", \"status\"],",
+                "    properties: {",
+                "        id: { type: \"integer\" },",
+                "        name: { type: \"string\" },",
+                "        photoUrls: { type: \"array\", items: { type: \"string\" } },",
+                "        status: { type: \"string\", enum: [\"available\", \"pending\", \"sold\"] }",
+                "    }",
+                "};",
+                "const pet = pm.response.json();",
+                "pm.test(\"Create: status code is 200\", () => pm.response.to.have.status(200));",
+                "pm.test(\"Create: Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                "pm.test(\"Create: body matches the Pet schema\", () => pm.response.to.have.jsonSchema(petSchema));",
+                "pm.test(\"Create: id is the test pet\", () => pm.expect(pet.id).to.eql(Number(pm.collectionVariables.get(\"petId\"))));",
+                "pm.test(\"Create: name is Murka\", () => pm.expect(pet.name).to.eql(\"Murka\"));",
+                "pm.test(\"Create: status is available\", () => pm.expect(pet.status).to.eql(\"available\"));",
+                "pm.test(\"Create: response time below 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+              ],
+              "_lastExecutionId": "f684fd4f-c7c7-4435-ab61-d8225371501b"
+            }
+          }
+        ]
+      },
+      {
+        "id": "e670d67c-a3d1-42e3-bb7c-a8be60e15a26",
+        "name": "2. Get created pet",
+        "request": {
+          "description": {
+            "content": "GET /pet/{petId}: the pet from step 1 is stored as sent.",
+            "type": "text/plain"
+          },
+          "url": {
+            "path": [
+              "pet",
+              "{{petId}}"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "035b6cf5-0418-475f-9517-68ab5dfd12a8",
+              "type": "text/javascript",
+              "exec": [
+                "const petSchema = {",
+                "    type: \"object\",",
+                "    required: [\"id\", \"name\", \"photoUrls\", \"status\"],",
+                "    properties: {",
+                "        id: { type: \"integer\" },",
+                "        name: { type: \"string\" },",
+                "        photoUrls: { type: \"array\", items: { type: \"string\" } },",
+                "        status: { type: \"string\", enum: [\"available\", \"pending\", \"sold\"] }",
+                "    }",
+                "};",
+                "const pet = pm.response.json();",
+                "pm.test(\"Get after create: status code is 200\", () => pm.response.to.have.status(200));",
+                "pm.test(\"Get after create: Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                "pm.test(\"Get after create: body matches the Pet schema\", () => pm.response.to.have.jsonSchema(petSchema));",
+                "pm.test(\"Get after create: id is the test pet\", () => pm.expect(pet.id).to.eql(Number(pm.collectionVariables.get(\"petId\"))));",
+                "pm.test(\"Get after create: name is Murka\", () => pm.expect(pet.name).to.eql(\"Murka\"));",
+                "pm.test(\"Get after create: status is available\", () => pm.expect(pet.status).to.eql(\"available\"));",
+                "pm.test(\"Get after create: response time below 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+              ],
+              "_lastExecutionId": "2973af61-e0ac-4def-ae38-48c5185c8c39"
+            }
+          }
+        ]
+      },
+      {
+        "id": "02c5bbdb-f1f0-4a07-86b2-5737a5e39487",
+        "name": "3. Update pet",
+        "request": {
+          "description": {
+            "content": "PUT /pet: change name and status of the same pet.",
+            "type": "text/plain"
+          },
+          "url": {
+            "path": [
+              "pet"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "PUT",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"id\": {{petId}},\n  \"name\": \"Murka the Brave\",\n  \"category\": { \"id\": 1, \"name\": \"Cats\" },\n  \"photoUrls\": [\"https://example.com/murka.png\"],\n  \"tags\": [{ \"id\": 1, \"name\": \"cozy\" }],\n  \"status\": \"sold\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "1f3017c5-f509-4c62-8497-4961f5757b4b",
+              "type": "text/javascript",
+              "exec": [
+                "const petSchema = {",
+                "    type: \"object\",",
+                "    required: [\"id\", \"name\", \"photoUrls\", \"status\"],",
+                "    properties: {",
+                "        id: { type: \"integer\" },",
+                "        name: { type: \"string\" },",
+                "        photoUrls: { type: \"array\", items: { type: \"string\" } },",
+                "        status: { type: \"string\", enum: [\"available\", \"pending\", \"sold\"] }",
+                "    }",
+                "};",
+                "const pet = pm.response.json();",
+                "pm.test(\"Update: status code is 200\", () => pm.response.to.have.status(200));",
+                "pm.test(\"Update: Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                "pm.test(\"Update: body matches the Pet schema\", () => pm.response.to.have.jsonSchema(petSchema));",
+                "pm.test(\"Update: id is the test pet\", () => pm.expect(pet.id).to.eql(Number(pm.collectionVariables.get(\"petId\"))));",
+                "pm.test(\"Update: name is Murka the Brave\", () => pm.expect(pet.name).to.eql(\"Murka the Brave\"));",
+                "pm.test(\"Update: status is sold\", () => pm.expect(pet.status).to.eql(\"sold\"));",
+                "pm.test(\"Update: response time below 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+              ],
+              "_lastExecutionId": "a1ac5772-26f7-4929-8479-d2ac178f4e94"
+            }
+          }
+        ]
+      },
+      {
+        "id": "2f30c59a-6e42-4196-b464-edb3ce59b614",
+        "name": "4. Get updated pet",
+        "request": {
+          "description": {
+            "content": "GET /pet/{petId}: the update from step 3 is stored.",
+            "type": "text/plain"
+          },
+          "url": {
+            "path": [
+              "pet",
+              "{{petId}}"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "80882ec4-0923-45e0-bce4-33bb1f53bcf5",
+              "type": "text/javascript",
+              "exec": [
+                "const petSchema = {",
+                "    type: \"object\",",
+                "    required: [\"id\", \"name\", \"photoUrls\", \"status\"],",
+                "    properties: {",
+                "        id: { type: \"integer\" },",
+                "        name: { type: \"string\" },",
+                "        photoUrls: { type: \"array\", items: { type: \"string\" } },",
+                "        status: { type: \"string\", enum: [\"available\", \"pending\", \"sold\"] }",
+                "    }",
+                "};",
+                "const pet = pm.response.json();",
+                "pm.test(\"Get after update: status code is 200\", () => pm.response.to.have.status(200));",
+                "pm.test(\"Get after update: Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                "pm.test(\"Get after update: body matches the Pet schema\", () => pm.response.to.have.jsonSchema(petSchema));",
+                "pm.test(\"Get after update: id is the test pet\", () => pm.expect(pet.id).to.eql(Number(pm.collectionVariables.get(\"petId\"))));",
+                "pm.test(\"Get after update: name is Murka the Brave\", () => pm.expect(pet.name).to.eql(\"Murka the Brave\"));",
+                "pm.test(\"Get after update: status is sold\", () => pm.expect(pet.status).to.eql(\"sold\"));",
+                "pm.test(\"Get after update: response time below 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+              ],
+              "_lastExecutionId": "17d4154f-9c02-4d6b-bcfc-91850a20441f"
+            }
+          }
+        ]
+      },
+      {
+        "id": "75f4269b-3d41-4de7-9991-6344c00c3700",
+        "name": "5. Delete pet",
+        "request": {
+          "description": {
+            "content": "DELETE /pet/{petId}: remove the pet.",
+            "type": "text/plain"
+          },
+          "url": {
+            "path": [
+              "pet",
+              "{{petId}}"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "method": "DELETE"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "3ad7f190-da59-4c02-8d8b-4459258c20e7",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"Delete: status code is 200\", () => pm.response.to.have.status(200));",
+                "pm.test(\"Delete: body says Pet deleted\", () => pm.expect(pm.response.text()).to.include(\"Pet deleted\"));",
+                "pm.test(\"Delete: response time below 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+              ],
+              "_lastExecutionId": "e8630f14-bb85-4835-bbed-4b27c8b34eb9"
+            }
+          }
+        ]
+      },
+      {
+        "id": "0311f9a2-4638-4991-8018-433638a65e07",
+        "name": "6. Verify deletion",
+        "request": {
+          "description": {
+            "content": "GET /pet/{petId}: the deleted pet is gone (404).",
+            "type": "text/plain"
+          },
+          "url": {
+            "path": [
+              "pet",
+              "{{petId}}"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "method": "GET"
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "95fa84c7-fc7e-46c1-be28-f1255471dd05",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"Verify deletion: status code is 404\", () => pm.response.to.have.status(404));",
+                "pm.test(\"Verify deletion: body says Pet not found\", () => pm.expect(pm.response.text()).to.include(\"Pet not found\"));"
+              ],
+              "_lastExecutionId": "e2c60148-9e91-4f74-9c6f-d10a19d137f9"
+            }
+          }
+        ]
+      }
+    ],
+    "event": [],
+    "variable": [
+      {
+        "type": "any",
+        "value": "https://petstore3.swagger.io/api/v3",
+        "key": "baseUrl"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "petId"
+      }
+    ],
+    "info": {
+      "_postman_id": "48727664-1b4c-4aca-9de9-2e46e659d5a0",
+      "name": "Petstore CRUD regression",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+      "description": {
+        "content": "Swagger Petstore v3 CRUD scenario: Create -> Get -> Update -> Get -> Delete -> Verify deletion. Runs in GitHub Actions with Newman.",
+        "type": "text/plain"
+      }
+    }
+  },
+  "environment": {
+    "id": "a862226d-4e06-4433-aef7-bbe56c540977",
+    "values": []
+  },
+  "globals": {
+    "id": "f2cfd2c4-9111-412d-a585-4712958beab8",
+    "values": []
+  },
+  "run": {
+    "stats": {
+      "iterations": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {
+        "total": 6,
+        "pending": 0,
+        "failed": 0
+      },
+      "scripts": {
+        "total": 7,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 6,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 6,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 6,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 33,
+        "pending": 0,
+        "failed": 0
+      },
+      "testScripts": {
+        "total": 6,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseAverage": 44.166666666666664,
+      "responseMin": 22,
+      "responseMax": 149,
+      "responseSd": 46.887868603960044,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1796724865534,
+      "completed": 1796724865977
+    },
+    "executions": [
+      {
+        "cursor": {
+          "position": 0,
+          "iteration": 0,
+          "length": 6,
+          "cycles": 1,
+          "empty": false,
+          "eof": false,
+          "bof": true,
+          "cr": false,
+          "ref": "3cac5014-1896-43b1-9b24-6ed94a67b7f0",
+          "httpRequestId": "9f7344b4-3aac-49ce-b515-459cfcce6505"
+        },
+        "item": {
+          "id": "b51dd8d4-2aed-4d49-9d1a-9dd28325b53c",
+          "name": "1. Create pet",
+          "request": {
+            "description": {
+              "content": "POST /pet: add a new pet with status available.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "pet"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{petId}},\n  \"name\": \"Murka\",\n  \"category\": { \"id\": 1, \"name\": \"Cats\" },\n  \"photoUrls\": [\"https://example.com/murka.png\"],\n  \"tags\": [{ \"id\": 1, \"name\": \"cozy\" }],\n  \"status\": \"available\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "id": "bc44f720-5969-4044-95fb-fc222ca24437",
+                "type": "text/javascript",
+                "exec": [
+                  "// Unique id per run, so runs on the shared sandbox do not collide.",
+                  "pm.collectionVariables.set(\"petId\", Date.now());"
+                ],
+                "_lastExecutionId": "4fddcc2b-8371-431c-b320-20e7fffc7234"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "id": "bb7b1e89-8563-4883-986e-d2cc10a53688",
+                "type": "text/javascript",
+                "exec": [
+                  "const petSchema = {",
+                  "    type: \"object\",",
+                  "    required: [\"id\", \"name\", \"photoUrls\", \"status\"],",
+                  "    properties: {",
+                  "        id: { type: \"integer\" },",
+                  "        name: { type: \"string\" },",
+                  "        photoUrls: { type: \"array\", items: { type: \"string\" } },",
+                  "        status: { type: \"string\", enum: [\"available\", \"pending\", \"sold\"] }",
+                  "    }",
+                  "};",
+                  "const pet = pm.response.json();",
+                  "pm.test(\"Create: status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Create: Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"Create: body matches the Pet schema\", () => pm.response.to.have.jsonSchema(petSchema));",
+                  "pm.test(\"Create: id is the test pet\", () => pm.expect(pet.id).to.eql(Number(pm.collectionVariables.get(\"petId\"))));",
+                  "pm.test(\"Create: name is Murka\", () => pm.expect(pet.name).to.eql(\"Murka\"));",
+                  "pm.test(\"Create: status is available\", () => pm.expect(pet.status).to.eql(\"available\"));",
+                  "pm.test(\"Create: response time below 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ],
+                "_lastExecutionId": "f684fd4f-c7c7-4435-ab61-d8225371501b"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "POST /pet: add a new pet with status available.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "api",
+              "v3",
+              "pet"
+            ],
+            "host": [
+              "petstore3",
+              "swagger",
+              "io"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "602cf527-83cc-43e5-bdde-eff276059e5d",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "petstore3.swagger.io",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "203",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"id\": 1796724865547,\n  \"name\": \"Murka\",\n  \"category\": { \"id\": 1, \"name\": \"Cats\" },\n  \"photoUrls\": [\"https://example.com/murka.png\"],\n  \"tags\": [{ \"id\": 1, \"name\": \"cozy\" }],\n  \"status\": \"available\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "3bae52ad-db67-4562-9711-a779a7268d9d",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Tue, 08 Dec 2026 10:14:25 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Length",
+              "value": "168"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            },
+            {
+              "key": "Access-Control-Allow-Methods",
+              "value": "GET, POST, DELETE, PUT"
+            },
+            {
+              "key": "Access-Control-Allow-Headers",
+              "value": "Content-Type, api_key, Authorization"
+            },
+            {
+              "key": "Access-Control-Expose-Headers",
+              "value": "Content-Disposition"
+            },
+            {
+              "key": "Server",
+              "value": "Jetty(9.4.53.v20231009)"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              55,
+              57,
+              54,
+              55,
+              50,
+              52,
+              56,
+              54,
+              53,
+              53,
+              52,
+              55,
+              44,
+              34,
+              99,
+              97,
+              116,
+              101,
+              103,
+              111,
+              114,
+              121,
+              34,
+              58,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              67,
+              97,
+              116,
+              115,
+              34,
+              125,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              77,
+              117,
+              114,
+              107,
+              97,
+              34,
+              44,
+              34,
+              112,
+              104,
+              111,
+              116,
+              111,
+              85,
+              114,
+              108,
+              115,
+              34,
+              58,
+              91,
+              34,
+              104,
+              116,
+              116,
+              112,
+              115,
+              58,
+              47,
+              47,
+              101,
+              120,
+              97,
+              109,
+              112,
+              108,
+              101,
+              46,
+              99,
+              111,
+              109,
+              47,
+              109,
+              117,
+              114,
+              107,
+              97,
+              46,
+              112,
+              110,
+              103,
+              34,
+              93,
+              44,
+              34,
+              116,
+              97,
+              103,
+              115,
+              34,
+              58,
+              91,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              99,
+              111,
+              122,
+              121,
+              34,
+              125,
+              93,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              97,
+              118,
+              97,
+              105,
+              108,
+              97,
+              98,
+              108,
+              101,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 149,
+          "responseSize": 168
+        },
+        "id": "b51dd8d4-2aed-4d49-9d1a-9dd28325b53c",
+        "assertions": [
+          {
+            "assertion": "Create: status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Create: Content-Type is JSON",
+            "skipped": false
+          },
+          {
+            "assertion": "Create: body matches the Pet schema",
+            "skipped": false
+          },
+          {
+            "assertion": "Create: id is the test pet",
+            "skipped": false
+          },
+          {
+            "assertion": "Create: name is Murka",
+            "skipped": false
+          },
+          {
+            "assertion": "Create: status is available",
+            "skipped": false
+          },
+          {
+            "assertion": "Create: response time below 3000 ms",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "5f17615f-2d2e-4b59-8740-8c03a9763ec1",
+          "length": 6,
+          "cycles": 1,
+          "position": 1,
+          "iteration": 0,
+          "httpRequestId": "89adfb25-ec01-4544-ad28-30f9214177f9"
+        },
+        "item": {
+          "id": "e670d67c-a3d1-42e3-bb7c-a8be60e15a26",
+          "name": "2. Get created pet",
+          "request": {
+            "description": {
+              "content": "GET /pet/{petId}: the pet from step 1 is stored as sent.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "pet",
+                "{{petId}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "035b6cf5-0418-475f-9517-68ab5dfd12a8",
+                "type": "text/javascript",
+                "exec": [
+                  "const petSchema = {",
+                  "    type: \"object\",",
+                  "    required: [\"id\", \"name\", \"photoUrls\", \"status\"],",
+                  "    properties: {",
+                  "        id: { type: \"integer\" },",
+                  "        name: { type: \"string\" },",
+                  "        photoUrls: { type: \"array\", items: { type: \"string\" } },",
+                  "        status: { type: \"string\", enum: [\"available\", \"pending\", \"sold\"] }",
+                  "    }",
+                  "};",
+                  "const pet = pm.response.json();",
+                  "pm.test(\"Get after create: status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Get after create: Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"Get after create: body matches the Pet schema\", () => pm.response.to.have.jsonSchema(petSchema));",
+                  "pm.test(\"Get after create: id is the test pet\", () => pm.expect(pet.id).to.eql(Number(pm.collectionVariables.get(\"petId\"))));",
+                  "pm.test(\"Get after create: name is Murka\", () => pm.expect(pet.name).to.eql(\"Murka\"));",
+                  "pm.test(\"Get after create: status is available\", () => pm.expect(pet.status).to.eql(\"available\"));",
+                  "pm.test(\"Get after create: response time below 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ],
+                "_lastExecutionId": "2973af61-e0ac-4def-ae38-48c5185c8c39"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "GET /pet/{petId}: the pet from step 1 is stored as sent.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "api",
+              "v3",
+              "pet",
+              "1796724865547"
+            ],
+            "host": [
+              "petstore3",
+              "swagger",
+              "io"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "d3366bad-fbcd-408e-bddf-3cdd687fa964",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "petstore3.swagger.io",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "f051eb4e-b8ae-43a5-bc04-7df6729a2d4b",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Tue, 08 Dec 2026 10:14:25 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Length",
+              "value": "168"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            },
+            {
+              "key": "Access-Control-Allow-Methods",
+              "value": "GET, POST, DELETE, PUT"
+            },
+            {
+              "key": "Access-Control-Allow-Headers",
+              "value": "Content-Type, api_key, Authorization"
+            },
+            {
+              "key": "Access-Control-Expose-Headers",
+              "value": "Content-Disposition"
+            },
+            {
+              "key": "Server",
+              "value": "Jetty(9.4.53.v20231009)"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              55,
+              57,
+              54,
+              55,
+              50,
+              52,
+              56,
+              54,
+              53,
+              53,
+              52,
+              55,
+              44,
+              34,
+              99,
+              97,
+              116,
+              101,
+              103,
+              111,
+              114,
+              121,
+              34,
+              58,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              67,
+              97,
+              116,
+              115,
+              34,
+              125,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              77,
+              117,
+              114,
+              107,
+              97,
+              34,
+              44,
+              34,
+              112,
+              104,
+              111,
+              116,
+              111,
+              85,
+              114,
+              108,
+              115,
+              34,
+              58,
+              91,
+              34,
+              104,
+              116,
+              116,
+              112,
+              115,
+              58,
+              47,
+              47,
+              101,
+              120,
+              97,
+              109,
+              112,
+              108,
+              101,
+              46,
+              99,
+              111,
+              109,
+              47,
+              109,
+              117,
+              114,
+              107,
+              97,
+              46,
+              112,
+              110,
+              103,
+              34,
+              93,
+              44,
+              34,
+              116,
+              97,
+              103,
+              115,
+              34,
+              58,
+              91,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              99,
+              111,
+              122,
+              121,
+              34,
+              125,
+              93,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              97,
+              118,
+              97,
+              105,
+              108,
+              97,
+              98,
+              108,
+              101,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 24,
+          "responseSize": 168
+        },
+        "id": "e670d67c-a3d1-42e3-bb7c-a8be60e15a26",
+        "assertions": [
+          {
+            "assertion": "Get after create: status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Get after create: Content-Type is JSON",
+            "skipped": false
+          },
+          {
+            "assertion": "Get after create: body matches the Pet schema",
+            "skipped": false
+          },
+          {
+            "assertion": "Get after create: id is the test pet",
+            "skipped": false
+          },
+          {
+            "assertion": "Get after create: name is Murka",
+            "skipped": false
+          },
+          {
+            "assertion": "Get after create: status is available",
+            "skipped": false
+          },
+          {
+            "assertion": "Get after create: response time below 3000 ms",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "e4c2e109-2850-49b8-8095-03b2ae16e885",
+          "length": 6,
+          "cycles": 1,
+          "position": 2,
+          "iteration": 0,
+          "httpRequestId": "5a8d6779-378f-46e5-ab35-9efe6c0c9051"
+        },
+        "item": {
+          "id": "02c5bbdb-f1f0-4a07-86b2-5737a5e39487",
+          "name": "3. Update pet",
+          "request": {
+            "description": {
+              "content": "PUT /pet: change name and status of the same pet.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "pet"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{petId}},\n  \"name\": \"Murka the Brave\",\n  \"category\": { \"id\": 1, \"name\": \"Cats\" },\n  \"photoUrls\": [\"https://example.com/murka.png\"],\n  \"tags\": [{ \"id\": 1, \"name\": \"cozy\" }],\n  \"status\": \"sold\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "1f3017c5-f509-4c62-8497-4961f5757b4b",
+                "type": "text/javascript",
+                "exec": [
+                  "const petSchema = {",
+                  "    type: \"object\",",
+                  "    required: [\"id\", \"name\", \"photoUrls\", \"status\"],",
+                  "    properties: {",
+                  "        id: { type: \"integer\" },",
+                  "        name: { type: \"string\" },",
+                  "        photoUrls: { type: \"array\", items: { type: \"string\" } },",
+                  "        status: { type: \"string\", enum: [\"available\", \"pending\", \"sold\"] }",
+                  "    }",
+                  "};",
+                  "const pet = pm.response.json();",
+                  "pm.test(\"Update: status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Update: Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"Update: body matches the Pet schema\", () => pm.response.to.have.jsonSchema(petSchema));",
+                  "pm.test(\"Update: id is the test pet\", () => pm.expect(pet.id).to.eql(Number(pm.collectionVariables.get(\"petId\"))));",
+                  "pm.test(\"Update: name is Murka the Brave\", () => pm.expect(pet.name).to.eql(\"Murka the Brave\"));",
+                  "pm.test(\"Update: status is sold\", () => pm.expect(pet.status).to.eql(\"sold\"));",
+                  "pm.test(\"Update: response time below 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ],
+                "_lastExecutionId": "a1ac5772-26f7-4929-8479-d2ac178f4e94"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "PUT /pet: change name and status of the same pet.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "api",
+              "v3",
+              "pet"
+            ],
+            "host": [
+              "petstore3",
+              "swagger",
+              "io"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "61958697-c554-4df7-8bbd-01130c5a037c",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "petstore3.swagger.io",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "208",
+              "system": true
+            }
+          ],
+          "method": "PUT",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"id\": 1796724865547,\n  \"name\": \"Murka the Brave\",\n  \"category\": { \"id\": 1, \"name\": \"Cats\" },\n  \"photoUrls\": [\"https://example.com/murka.png\"],\n  \"tags\": [{ \"id\": 1, \"name\": \"cozy\" }],\n  \"status\": \"sold\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "cc1c9b17-795e-4e58-a316-8fa88301eb7e",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Tue, 08 Dec 2026 10:14:25 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Length",
+              "value": "173"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            },
+            {
+              "key": "Access-Control-Allow-Methods",
+              "value": "GET, POST, DELETE, PUT"
+            },
+            {
+              "key": "Access-Control-Allow-Headers",
+              "value": "Content-Type, api_key, Authorization"
+            },
+            {
+              "key": "Access-Control-Expose-Headers",
+              "value": "Content-Disposition"
+            },
+            {
+              "key": "Server",
+              "value": "Jetty(9.4.53.v20231009)"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              55,
+              57,
+              54,
+              55,
+              50,
+              52,
+              56,
+              54,
+              53,
+              53,
+              52,
+              55,
+              44,
+              34,
+              99,
+              97,
+              116,
+              101,
+              103,
+              111,
+              114,
+              121,
+              34,
+              58,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              67,
+              97,
+              116,
+              115,
+              34,
+              125,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              77,
+              117,
+              114,
+              107,
+              97,
+              32,
+              116,
+              104,
+              101,
+              32,
+              66,
+              114,
+              97,
+              118,
+              101,
+              34,
+              44,
+              34,
+              112,
+              104,
+              111,
+              116,
+              111,
+              85,
+              114,
+              108,
+              115,
+              34,
+              58,
+              91,
+              34,
+              104,
+              116,
+              116,
+              112,
+              115,
+              58,
+              47,
+              47,
+              101,
+              120,
+              97,
+              109,
+              112,
+              108,
+              101,
+              46,
+              99,
+              111,
+              109,
+              47,
+              109,
+              117,
+              114,
+              107,
+              97,
+              46,
+              112,
+              110,
+              103,
+              34,
+              93,
+              44,
+              34,
+              116,
+              97,
+              103,
+              115,
+              34,
+              58,
+              91,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              99,
+              111,
+              122,
+              121,
+              34,
+              125,
+              93,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              115,
+              111,
+              108,
+              100,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 24,
+          "responseSize": 173
+        },
+        "id": "02c5bbdb-f1f0-4a07-86b2-5737a5e39487",
+        "assertions": [
+          {
+            "assertion": "Update: status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Update: Content-Type is JSON",
+            "skipped": false
+          },
+          {
+            "assertion": "Update: body matches the Pet schema",
+            "skipped": false
+          },
+          {
+            "assertion": "Update: id is the test pet",
+            "skipped": false
+          },
+          {
+            "assertion": "Update: name is Murka the Brave",
+            "skipped": false
+          },
+          {
+            "assertion": "Update: status is sold",
+            "skipped": false
+          },
+          {
+            "assertion": "Update: response time below 3000 ms",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "e0a2133f-a9dd-4ab4-aee2-e7f722fdb4b0",
+          "length": 6,
+          "cycles": 1,
+          "position": 3,
+          "iteration": 0,
+          "httpRequestId": "50199074-c338-46ea-a798-e161f97fb027"
+        },
+        "item": {
+          "id": "2f30c59a-6e42-4196-b464-edb3ce59b614",
+          "name": "4. Get updated pet",
+          "request": {
+            "description": {
+              "content": "GET /pet/{petId}: the update from step 3 is stored.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "pet",
+                "{{petId}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "80882ec4-0923-45e0-bce4-33bb1f53bcf5",
+                "type": "text/javascript",
+                "exec": [
+                  "const petSchema = {",
+                  "    type: \"object\",",
+                  "    required: [\"id\", \"name\", \"photoUrls\", \"status\"],",
+                  "    properties: {",
+                  "        id: { type: \"integer\" },",
+                  "        name: { type: \"string\" },",
+                  "        photoUrls: { type: \"array\", items: { type: \"string\" } },",
+                  "        status: { type: \"string\", enum: [\"available\", \"pending\", \"sold\"] }",
+                  "    }",
+                  "};",
+                  "const pet = pm.response.json();",
+                  "pm.test(\"Get after update: status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Get after update: Content-Type is JSON\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\"));",
+                  "pm.test(\"Get after update: body matches the Pet schema\", () => pm.response.to.have.jsonSchema(petSchema));",
+                  "pm.test(\"Get after update: id is the test pet\", () => pm.expect(pet.id).to.eql(Number(pm.collectionVariables.get(\"petId\"))));",
+                  "pm.test(\"Get after update: name is Murka the Brave\", () => pm.expect(pet.name).to.eql(\"Murka the Brave\"));",
+                  "pm.test(\"Get after update: status is sold\", () => pm.expect(pet.status).to.eql(\"sold\"));",
+                  "pm.test(\"Get after update: response time below 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ],
+                "_lastExecutionId": "17d4154f-9c02-4d6b-bcfc-91850a20441f"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "GET /pet/{petId}: the update from step 3 is stored.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "api",
+              "v3",
+              "pet",
+              "1796724865547"
+            ],
+            "host": [
+              "petstore3",
+              "swagger",
+              "io"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "619281ff-8d91-4907-b878-00cfab18d89f",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "petstore3.swagger.io",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "7973be62-7b7c-4d7d-95d3-910772aeae12",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Tue, 08 Dec 2026 10:14:25 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Length",
+              "value": "173"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            },
+            {
+              "key": "Access-Control-Allow-Methods",
+              "value": "GET, POST, DELETE, PUT"
+            },
+            {
+              "key": "Access-Control-Allow-Headers",
+              "value": "Content-Type, api_key, Authorization"
+            },
+            {
+              "key": "Access-Control-Expose-Headers",
+              "value": "Content-Disposition"
+            },
+            {
+              "key": "Server",
+              "value": "Jetty(9.4.53.v20231009)"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              55,
+              57,
+              54,
+              55,
+              50,
+              52,
+              56,
+              54,
+              53,
+              53,
+              52,
+              55,
+              44,
+              34,
+              99,
+              97,
+              116,
+              101,
+              103,
+              111,
+              114,
+              121,
+              34,
+              58,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              67,
+              97,
+              116,
+              115,
+              34,
+              125,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              77,
+              117,
+              114,
+              107,
+              97,
+              32,
+              116,
+              104,
+              101,
+              32,
+              66,
+              114,
+              97,
+              118,
+              101,
+              34,
+              44,
+              34,
+              112,
+              104,
+              111,
+              116,
+              111,
+              85,
+              114,
+              108,
+              115,
+              34,
+              58,
+              91,
+              34,
+              104,
+              116,
+              116,
+              112,
+              115,
+              58,
+              47,
+              47,
+              101,
+              120,
+              97,
+              109,
+              112,
+              108,
+              101,
+              46,
+              99,
+              111,
+              109,
+              47,
+              109,
+              117,
+              114,
+              107,
+              97,
+              46,
+              112,
+              110,
+              103,
+              34,
+              93,
+              44,
+              34,
+              116,
+              97,
+              103,
+              115,
+              34,
+              58,
+              91,
+              123,
+              34,
+              105,
+              100,
+              34,
+              58,
+              49,
+              44,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              99,
+              111,
+              122,
+              121,
+              34,
+              125,
+              93,
+              44,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              34,
+              115,
+              111,
+              108,
+              100,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 23,
+          "responseSize": 173
+        },
+        "id": "2f30c59a-6e42-4196-b464-edb3ce59b614",
+        "assertions": [
+          {
+            "assertion": "Get after update: status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Get after update: Content-Type is JSON",
+            "skipped": false
+          },
+          {
+            "assertion": "Get after update: body matches the Pet schema",
+            "skipped": false
+          },
+          {
+            "assertion": "Get after update: id is the test pet",
+            "skipped": false
+          },
+          {
+            "assertion": "Get after update: name is Murka the Brave",
+            "skipped": false
+          },
+          {
+            "assertion": "Get after update: status is sold",
+            "skipped": false
+          },
+          {
+            "assertion": "Get after update: response time below 3000 ms",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "0c82cf0b-6277-4d93-a8d6-b73b7ddb383b",
+          "length": 6,
+          "cycles": 1,
+          "position": 4,
+          "iteration": 0,
+          "httpRequestId": "b6c4888f-a804-46e1-8de7-619f4c555acb"
+        },
+        "item": {
+          "id": "75f4269b-3d41-4de7-9991-6344c00c3700",
+          "name": "5. Delete pet",
+          "request": {
+            "description": {
+              "content": "DELETE /pet/{petId}: remove the pet.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "pet",
+                "{{petId}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "DELETE"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "3ad7f190-da59-4c02-8d8b-4459258c20e7",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Delete: status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Delete: body says Pet deleted\", () => pm.expect(pm.response.text()).to.include(\"Pet deleted\"));",
+                  "pm.test(\"Delete: response time below 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ],
+                "_lastExecutionId": "e8630f14-bb85-4835-bbed-4b27c8b34eb9"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "DELETE /pet/{petId}: remove the pet.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "api",
+              "v3",
+              "pet",
+              "1796724865547"
+            ],
+            "host": [
+              "petstore3",
+              "swagger",
+              "io"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "41bb83f0-0688-49c2-ac72-3ca6ef3d8ea7",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "petstore3.swagger.io",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "DELETE"
+        },
+        "response": {
+          "id": "8f7d8f49-3ac8-4bf3-ad51-ae8aa91e6f07",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Tue, 08 Dec 2026 10:14:25 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Length",
+              "value": "11"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            },
+            {
+              "key": "Access-Control-Allow-Methods",
+              "value": "GET, POST, DELETE, PUT"
+            },
+            {
+              "key": "Access-Control-Allow-Headers",
+              "value": "Content-Type, api_key, Authorization"
+            },
+            {
+              "key": "Access-Control-Expose-Headers",
+              "value": "Content-Disposition"
+            },
+            {
+              "key": "Server",
+              "value": "Jetty(9.4.53.v20231009)"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              80,
+              101,
+              116,
+              32,
+              100,
+              101,
+              108,
+              101,
+              116,
+              101,
+              100
+            ]
+          },
+          "cookie": [],
+          "responseTime": 22,
+          "responseSize": 11
+        },
+        "id": "75f4269b-3d41-4de7-9991-6344c00c3700",
+        "assertions": [
+          {
+            "assertion": "Delete: status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Delete: body says Pet deleted",
+            "skipped": false
+          },
+          {
+            "assertion": "Delete: response time below 3000 ms",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "b02c949f-c93c-4e17-aed8-93880a16317c",
+          "length": 6,
+          "cycles": 1,
+          "position": 5,
+          "iteration": 0,
+          "httpRequestId": "eb0abc97-9bb5-4876-9ddb-d1529f36c742"
+        },
+        "item": {
+          "id": "0311f9a2-4638-4991-8018-433638a65e07",
+          "name": "6. Verify deletion",
+          "request": {
+            "description": {
+              "content": "GET /pet/{petId}: the deleted pet is gone (404).",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "pet",
+                "{{petId}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "95fa84c7-fc7e-46c1-be28-f1255471dd05",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Verify deletion: status code is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Verify deletion: body says Pet not found\", () => pm.expect(pm.response.text()).to.include(\"Pet not found\"));"
+                ],
+                "_lastExecutionId": "e2c60148-9e91-4f74-9c6f-d10a19d137f9"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "GET /pet/{petId}: the deleted pet is gone (404).",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "api",
+              "v3",
+              "pet",
+              "1796724865547"
+            ],
+            "host": [
+              "petstore3",
+              "swagger",
+              "io"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "ccb7ac49-27a9-453d-a73e-993e6e7df8b3",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "petstore3.swagger.io",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "3d6411cd-4da2-483d-a363-f5020f09c029",
+          "status": "Not Found",
+          "code": 404,
+          "header": [
+            {
+              "key": "Date",
+              "value": "Tue, 08 Dec 2026 10:14:25 GMT"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Length",
+              "value": "13"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Access-Control-Allow-Origin",
+              "value": "*"
+            },
+            {
+              "key": "Access-Control-Allow-Methods",
+              "value": "GET, POST, DELETE, PUT"
+            },
+            {
+              "key": "Access-Control-Allow-Headers",
+              "value": "Content-Type, api_key, Authorization"
+            },
+            {
+              "key": "Access-Control-Expose-Headers",
+              "value": "Content-Disposition"
+            },
+            {
+              "key": "Server",
+              "value": "Jetty(9.4.53.v20231009)"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              80,
+              101,
+              116,
+              32,
+              110,
+              111,
+              116,
+              32,
+              102,
+              111,
+              117,
+              110,
+              100
+            ]
+          },
+          "cookie": [],
+          "responseTime": 23,
+          "responseSize": 13
+        },
+        "id": "0311f9a2-4638-4991-8018-433638a65e07",
+        "assertions": [
+          {
+            "assertion": "Verify deletion: status code is 404",
+            "skipped": false
+          },
+          {
+            "assertion": "Verify deletion: body says Pet not found",
+            "skipped": false
+          }
+        ]
+      }
+    ],
+    "transfers": {
+      "responseTotal": 706
+    },
+    "failures": [],
+    "error": null
+  }
+}
